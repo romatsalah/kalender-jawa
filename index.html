@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14251f">
+<meta name="description" content="Kalender Jawa offline dengan weton dan neptu.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<title>Kalender Jawa</title>
+<style>
+:root{--bg:#101b17;--panel:#192922;--panel2:#22372d;--gold:#dfc27d;--muted:#aebcaf;--text:#f3f1e8}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#14251f,#0d1512);color:var(--text);font:16px system-ui,-apple-system,sans-serif}
+header{padding:25px 20px 17px;border-bottom:1px solid #405447}h1{margin:0;color:var(--gold);font-size:23px;letter-spacing:1.5px}header p{margin:5px 0 0;color:var(--muted);font-size:13px}
+main{max-width:600px;margin:auto;padding:16px}.hero,.card{background:var(--panel);border:1px solid #34493d;border-radius:18px;padding:17px;margin-bottom:14px}
+.hero{text-align:center;background:radial-gradient(circle at top,#2b4335,#192922 70%)}.eyebrow{font-size:12px;color:var(--muted);letter-spacing:1.5px}.datebig{font-size:48px;color:var(--gold);font-weight:750;line-height:1.2;margin:5px}.month{font-size:18px}.weton{font-size:22px;color:var(--gold);font-weight:700;margin-top:12px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.stat{background:var(--panel2);border-radius:12px;padding:12px}.stat small{display:block;color:var(--muted);font-size:11px;letter-spacing:1px}.stat strong{display:block;color:var(--gold);font-size:20px;margin-top:3px}
+h2{font-size:17px;color:var(--gold);margin:0 0 13px}.controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.controls strong{font-size:16px}.btn{background:#30483a;border:1px solid #526c59;color:var(--text);padding:9px 12px;border-radius:10px;font-size:16px}.week,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.week span{font-size:11px;color:var(--muted);padding:5px 0}.day{border:0;border-radius:10px;min-height:42px;background:#22372d;color:var(--text);font-size:14px}.day.empty{background:transparent}.day.today{outline:2px solid var(--gold);color:var(--gold);font-weight:800}.day.selected{background:var(--gold);color:#17231c;font-weight:800}.day .dot{display:block;font-size:9px;color:inherit;opacity:.8}
+label{display:block;color:var(--muted);font-size:13px;margin:0 0 7px}input{width:100%;background:#101b17;border:1px solid #526c59;border-radius:10px;padding:12px;color:var(--text);font:inherit}button{cursor:pointer}.result{margin-top:12px;padding:13px;background:var(--panel2);border-radius:12px;line-height:1.7}.note{color:var(--muted);font-size:12px;line-height:1.55}footer{text-align:center;color:#829486;font-size:11px;padding:10px 20px 25px}
+</style>
+</head>
+<body>
+<header><h1>꧋ KALENDER JAWA</h1><p>Penanggalan • Weton • Neptu</p></header>
+<main>
+<section class="hero">
+ <div class="eyebrow">TANGGAL YANG DIPILIH</div>
+ <div class="datebig" id="bigday">—</div><div class="month" id="bigmonth">—</div>
+ <div class="weton" id="weton">—</div>
+ <div class="stats">
+  <div class="stat"><small>NEPTU HARI</small><strong id="dayval">—</strong></div>
+  <div class="stat"><small>NEPTU PASARAN</small><strong id="pasval">—</strong></div>
+ </div>
+ <div class="stat" style="margin-top:10px"><small>JUMLAH NEPTU</small><strong id="total">—</strong></div>
+</section>
+<section class="card">
+ <h2>Kalender Masehi & Weton</h2>
+ <div class="controls"><button class="btn" id="prev" aria-label="Bulan sebelumnya">‹</button><strong id="monthtitle"></strong><button class="btn" id="next" aria-label="Bulan berikutnya">›</button></div>
+ <div class="week"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div>
+ <div class="days" id="days"></div>
+ <p class="note">Lingkaran emas menandai hari ini. Pilih tanggal untuk melihat weton dan neptunya.</p>
+</section>
+<section class="card">
+ <h2>Cari Weton Tanggal Lahir</h2>
+ <label for="birth">Pilih tanggal Masehi</label><input type="date" id="birth">
+ <div class="result" id="birthresult">Pilih tanggal untuk menghitung weton.</div>
+</section>
+<section class="card">
+ <h2>Catatan</h2>
+ <p class="note">Versi percobaan offline ini menghitung siklus 7 hari, pasaran, dan neptu. Konversi tanggal Jawa lengkap (tanggal, wulan, taun, dan wuku) akan ditambahkan setelah basis penanggalannya diverifikasi. Hasil weton memakai siklus pasaran dengan titik acuan 1 Januari 2024 = Senin Pon.</p>
+</section>
+</main>
+<footer>Kalender Jawa • Versi percobaan 0.1 • Berjalan tanpa internet</footer>
+<script>
+const dayNames=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const pasarans=['Legi','Pahing','Pon','Wage','Kliwon'];
+const dayValues=[5,4,3,7,8,6,9];
+const pasarValues={Legi:5,Pahing:9,Pon:7,Wage:4,Kliwon:8};
+// Anchor: 1 January 2024 was Monday Pon.
+const anchor=new Date(Date.UTC(2024,0,1));
+const today=new Date(); let shown=new Date(today.getFullYear(),today.getMonth(),1);
+let selected=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+const $=id=>document.getElementById(id);
+function utcDate(d){return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())}
+function weton(d){
+ const diff=Math.round((utcDate(d)-anchor.getTime())/86400000);
+ const dow=((d.getDay()%7)+7)%7;
+ const pasar=pasarans[((diff%5)+5)%5+2]; // corrected below from anchor index
+ const pIndex=((2+diff)%5+5)%5;
+ const p=pasarans[pIndex];
+ return {hari:dayNames[dow],pasaran:p,nh:dayValues[dow],np:pasarValues[p],total:dayValues[dow]+pasarValues[p]};
+}
+function renderDetail(d){
+ const w=weton(d); $('bigday').textContent=d.getDate();
+ $('bigmonth').textContent=d.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+ $('weton').textContent=w.hari+' '+w.pasaran;
+ $('dayval').textContent=w.nh; $('pasval').textContent=w.np; $('total').textContent=w.total;
+}
+function renderCalendar(){
+ $('monthtitle').textContent=shown.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+ const first=new Date(shown.getFullYear(),shown.getMonth(),1).getDay();
+ const count=new Date(shown.getFullYear(),shown.getMonth()+1,0).getDate();
+ const box=$('days');box.innerHTML='';
+ for(let i=0;i<first;i++){let e=document.createElement('div');e.className='day empty';box.append(e)}
+ for(let n=1;n<=count;n++){
+  const d=new Date(shown.getFullYear(),shown.getMonth(),n),b=document.createElement('button');
+  b.className='day';if(d.toDateString()===today.toDateString())b.classList.add('today');
+  if(d.toDateString()===selected.toDateString())b.classList.add('selected');
+  b.textContent=n;b.title=weton(d).hari+' '+weton(d).pasaran;
+  b.addEventListener('click',()=>{selected=d;renderDetail(d);renderCalendar()});box.append(b);
+ }
+}
+$('prev').onclick=()=>{shown=new Date(shown.getFullYear(),shown.getMonth()-1,1);renderCalendar()};
+$('next').onclick=()=>{shown=new Date(shown.getFullYear(),shown.getMonth()+1,1);renderCalendar()};
+$('birth').value=new Date().toISOString().slice(0,10);
+$('birth').addEventListener('change',e=>{if(!e.target.value)return;const d=new Date(e.target.value+'T12:00:00');const w=weton(d);$('birthresult').innerHTML='<strong style="color:var(--gold)">'+w.hari+' '+w.pasaran+'</strong><br>Neptu hari: '+w.nh+'<br>Neptu pasaran: '+w.np+'<br><strong>Jumlah neptu: '+w.total+'</strong>'});
+renderDetail(selected);renderCalendar();$('birth').dispatchEvent(new Event('change'));
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+</script>
+</body></html>

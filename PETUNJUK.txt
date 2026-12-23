@@ -1,0 +1,16 @@
+KALENDER JAWA PWA - VERSI 0.2
+
+Isi:
+- index.html: aplikasi
+- manifest.webmanifest: identitas aplikasi yang bisa dipasang
+- sw.js: cache offline
+- icon-192.png dan icon-512.png: ikon aplikasi
+
+PENTING:
+Agar Chrome menampilkan "Tambahkan ke layar utama" / "Install app",
+file harus diakses melalui alamat HTTPS (bukan dibuka langsung dari folder Download).
+Setelah pertama kali dibuka melalui HTTPS dan service worker berhasil aktif,
+aplikasi dapat dibuka kembali tanpa internet.
+
+Perhitungan weton/neptu pada prototipe masih perlu diverifikasi sebelum dijadikan
+acuan resmi. Konversi kalender Jawa lengkap belum ditambahkan.
