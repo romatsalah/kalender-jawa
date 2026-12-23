@@ -64,7 +64,7 @@ function weton(d){
  const diff=Math.round((utcDate(d)-anchor.getTime())/86400000);
  const dow=((d.getDay()%7)+7)%7;
  const pasar=pasarans[((diff%5)+5)%5+2]; // corrected below from anchor index
- const pIndex=((2+diff)%5+5)%5;
+ const pIndex=((1+diff)%5+5)%5;
  const p=pasarans[pIndex];
  return {hari:dayNames[dow],pasaran:p,nh:dayValues[dow],np:pasarValues[p],total:dayValues[dow]+pasarValues[p]};
 }
